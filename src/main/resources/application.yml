@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: job-finder-agents
+  
+  datasource:
+    url: jdbc:h2:file:./data/jobfinder
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:your_email@gmail.com}
+    password: ${MAIL_PASSWORD:your_app_password}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+# LangChain4j with Ollama (FREE Local LLM)
+langchain4j:
+  ollama:
+    base-url: http://localhost:11434
+    chat-model:
+      model-name: llama3.2  # or mistral, codellama, etc.
+      temperature: 0.7
+      timeout: 60s
+
+# External APIs (All FREE)
+apis:
+  adzuna:
+    base-url: https://api.adzuna.com/v1/api/jobs
+    app-id: ${ADZUNA_APP_ID:your_adzuna_app_id}
+    app-key: ${ADZUNA_APP_KEY:your_adzuna_app_key}
+
+# Agent Configuration
+agents:
+  timeout-seconds: 30
+  max-retries: 3
+  use-ai-decision-making: true
+  llm-provider: ollama  # ollama (free) or anthropic (paid)
+
+# Scheduler
+scheduler:
+  enabled: true
+  cron: "0 0 8 * * ?" # Daily at 8 AM
+
+logging:
+  level:
+    com.jobfinder: DEBUG
+    org.springframework: INFO
+    dev.langchain4j: DEBUG

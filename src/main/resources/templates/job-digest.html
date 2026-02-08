@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Job Digest</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .summary {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .job-card {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 20px;
+            margin: 15px 0;
+            background-color: #fff;
+            transition: box-shadow 0.3s;
+        }
+        .job-card:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .job-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .company {
+            font-size: 16px;
+            color: #3498db;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .location {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .distance-info {
+            background-color: #e8f5e9;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .distance {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .commute {
+            color: #16a085;
+            font-size: 14px;
+        }
+        .description {
+            color: #555;
+            font-size: 14px;
+            margin: 10px 0;
+            line-height: 1.5;
+        }
+        .apply-btn {
+            display: inline-block;
+            background-color: #3498db;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+        .apply-btn:hover {
+            background-color: #2980b9;
+        }
+        .salary {
+            color: #27ae60;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #7f8c8d;
+            font-size: 12px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Your Daily Job Digest</h1>
+        
+        <div class="summary">
+            <p><strong>Date:</strong> <span th:text="${#temporals.format(date, 'EEEE, MMMM dd, yyyy')}"></span></p>
+            <p><strong>Jobs Found:</strong> <span th:text="${totalJobs}"></span> matching your preferences</p>
+        </div>
+        
+        <div th:if="${totalJobs == 0}">
+            <p>No new jobs found today. We'll keep looking!</p>
+        </div>
+        
+        <div th:each="enrichedJob : ${jobs}" class="job-card">
+            <div class="job-title" th:text="${enrichedJob.job.title}">Job Title</div>
+            
+            <div class="company" th:text="${enrichedJob.job.company}">Company Name</div>
+            
+            <div class="location">
+                📍 <span th:text="${enrichedJob.job.location}">Location</span>
+            </div>
+            
+            <div class="salary" th:if="${enrichedJob.job.salaryMin != null}">
+                💰 Salary: 
+                <span th:text="${enrichedJob.job.currency}"></span>
+                <span th:text="${enrichedJob.job.salaryMin}"></span>
+                <span th:if="${enrichedJob.job.salaryMax != null}">
+                    - <span th:text="${enrichedJob.job.salaryMax}"></span>
+                </span>
+            </div>
+            
+            <div class="description" th:utext="${#strings.abbreviate(enrichedJob.job.description, 300)}">
+                Job description...
+            </div>
+            
+            <!-- AI-Powered Insights -->
+            <div th:if="${enrichedJob.aiJobFitExplanation != null}" style="background-color: #e3f2fd; padding: 12px; border-radius: 5px; margin: 12px 0; border-left: 4px solid #2196f3;">
+                <div style="font-weight: bold; color: #1976d2; margin-bottom: 8px;">🤖 AI Insight:</div>
+                <div style="color: #555; font-size: 14px; line-height: 1.5;" th:text="${enrichedJob.aiJobFitExplanation}">
+                    AI-generated job fit explanation
+                </div>
+            </div>
+            
+            <!-- Key Requirements -->
+            <div th:if="${enrichedJob.aiKeyRequirements != null}" style="margin: 10px 0;">
+                <div style="font-weight: 600; color: #555; font-size: 13px; margin-bottom: 5px;">📋 Key Requirements:</div>
+                <div style="color: #666; font-size: 13px;" th:text="${enrichedJob.aiKeyRequirements}">
+                    Key requirements
+                </div>
+            </div>
+            
+            <!-- Interview Tips -->
+            <div th:if="${enrichedJob.aiInterviewTips != null}" style="background-color: #fff3e0; padding: 10px; border-radius: 5px; margin: 10px 0;">
+                <div style="font-weight: 600; color: #f57c00; font-size: 13px; margin-bottom: 5px;">💡 Interview Prep:</div>
+                <div style="color: #666; font-size: 13px; line-height: 1.4;" th:text="${enrichedJob.aiInterviewTips}">
+                    Interview preparation tips
+                </div>
+            </div>
+            
+            <!-- Relevance Score -->
+            <div th:if="${enrichedJob.relevanceScore != null}" style="margin: 10px 0;">
+                <span style="background-color: #4caf50; color: white; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;">
+                    AI Match: <span th:text="${enrichedJob.relevanceScore}">85</span>%
+                </span>
+            </div>
+            
+            <a th:href="${enrichedJob.job.url}" class="apply-btn" target="_blank">
+                View Job Details →
+            </a>
+        </div>
+        
+        <div class="footer">
+            <p>This is an automated email from Job Finder Multi-Agent System.</p>
+            <p>You're receiving this because you signed up for daily job alerts.</p>
+        </div>
+    </div>
+</body>
+</html>
